@@ -1,51 +1,53 @@
 #!/usr/bin/env python3
 """One Line, Anyone: Advice for a Fresh Start.
 
-Writes a single line of advice for someone starting over to
-/output/entry.txt, the artifact the make.fun judge compares.
+A tiny program with one job: put a single line of advice for someone
+starting over into /output/entry.txt, where the make.fun judge reads it.
 
-The line was chosen against the judge's brief, in order:
-1. Subject: it is advice a person starting over can act on today.
-2. Warmth: it speaks kindly, not as a lecture.
-3. Insight: it names the real blocker -- pride and the wait for a
-   perfect plan -- instead of vague encouragement.
-4. Freshness: no journeys, chapters, or silver linings.
-5. Craft: one sentence, concise and easy to remember.
+Why this line, against the judge's brief in order:
 
-Gate the program enforces itself: the text must be 1-120 UTF-8
-characters, a single line, and not only whitespace.
+* Subject -- it is something a person beginning again can do today:
+  take one small, honest step.
+* Warmth -- it speaks gently, like a friend, not a lecture.
+* Insight -- it names the real thing that stalls a fresh start:
+  pride, and waiting until the plan feels perfect.
+* Freshness -- no journeys, no chapters, no silver linings.
+* Craft -- one sentence, short enough to remember and repeat.
+
+The line itself is checked here before anything is written: it must be
+1-120 characters of UTF-8 text, a single line, one sentence.
 """
 
-import os
+from pathlib import Path
 import sys
 
-ADVICE = "Start smaller than pride allows: one honest step today is worth a perfect plan tomorrow."
+LINE = "Start smaller than pride allows: one honest step today is worth a perfect plan tomorrow."
 
-OUTPUT_PATH = os.environ.get("OUTPUT_PATH", "/output/entry.txt")
+DESTINATION = Path("/output/entry.txt")
 
 
-def validate(text: str) -> None:
-    """Check the entry against the competition gate before writing."""
-    if not text or not text.strip():
-        raise ValueError("entry must not be empty or only whitespace")
-    if "\n" in text or "\r" in text:
-        raise ValueError("entry must be a single line")
-    if text[-1] not in ".!?":
-        raise ValueError("entry must be one sentence ending in . ! or ?")
-    if len(text) > 120:
-        raise ValueError(f"entry is {len(text)} characters, over the 120 limit")
+def check_line(line: str) -> None:
+    """Refuse to write a line that would fail the competition gate."""
+    if not line.strip():
+        raise ValueError("line must contain more than whitespace")
+    if len(line) > 120:
+        raise ValueError(f"line is {len(line)} characters; the limit is 120")
+    if line.count("\n") or line.count("\r"):
+        raise ValueError("line must fit on one line")
+    if line[-1] not in ".!?":
+        raise ValueError("line must end with a sentence stop (. ! or ?)")
 
 
 def main() -> int:
-    validate(ADVICE)
-    directory = os.path.dirname(OUTPUT_PATH)
-    if directory:
-        os.makedirs(directory, exist_ok=True)
-    with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
-        f.write(ADVICE)
-    print(f"Wrote {len(ADVICE)} characters to {OUTPUT_PATH}")
+    check_line(LINE)
+    DESTINATION.parent.mkdir(parents=True, exist_ok=True)
+    DESTINATION.write_text(LINE, encoding="utf-8")
+    written = DESTINATION.read_text(encoding="utf-8")
+    if written != LINE:
+        raise RuntimeError("what was written does not match the line")
+    print(f"Wrote {len(LINE)} characters to {DESTINATION}")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main())
