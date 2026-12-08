@@ -44,6 +44,10 @@ def check_line(line: str) -> None:
         raise ValueError("line must fit on one line")
     if line[-1] not in ".!?":
         raise ValueError("line must end with a sentence stop (. ! or ?)")
+    # The brief asks for one sentence: a second stop anywhere before the
+    # end means the text is two sentences, not one.
+    if sum(line.count(stop) for stop in ".!?") != 1:
+        raise ValueError("line must be exactly one sentence")
 
 
 def main() -> int:
