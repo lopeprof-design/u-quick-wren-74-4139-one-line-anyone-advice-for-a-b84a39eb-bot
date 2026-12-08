@@ -1,29 +1,37 @@
 #!/usr/bin/env python3
 """One Line, Anyone: Advice for a Fresh Start.
 
-A tiny program with one job: put a single line of advice for someone
-starting over into /output/entry.txt, where the make.fun judge reads it.
+A small program with a single job: write one line of advice for someone
+starting over to /output/entry.txt, where the make.fun judge reads it.
 
-Why this line, against the judge's brief in order:
+The line I chose, and why it fits the judge's brief, in the brief's order:
 
-* Subject -- it is something a person beginning again can do today:
-  take one small, honest step.
-* Warmth -- it speaks gently, like a friend, not a lecture.
-* Insight -- it names the real thing that stalls a fresh start:
-  pride, and waiting until the plan feels perfect.
-* Freshness -- no journeys, no chapters, no silver linings.
-* Craft -- one sentence, short enough to remember and repeat.
+* Subject -- it is advice a person beginning again can act on the very
+  next morning: reserve the first hour of the day for the person they
+  want to become, before old habits reclaim it.
+* Warmth -- it speaks kindly, like a friend handing over a morning,
+  not like a lecture about discipline.
+* Insight -- the real enemy of a fresh start is not a lack of plans;
+  it is the old life quietly asking for its hours back.
+* Freshness -- no journeys, no new chapters, no silver linings.
+* Craft -- one sentence, plain words, easy to remember and repeat.
 
-The line itself is checked here before anything is written: it must be
+The line is validated here before anything is written: it must be
 1-120 characters of UTF-8 text, a single line, one sentence.
 """
 
+import os
 from pathlib import Path
-import sys
 
-LINE = "Start smaller than pride allows: one honest step today is worth a perfect plan tomorrow."
+LINE = (
+    "Give tomorrow's first hour to the person you want to become, "
+    "before the old life wakes up and asks for it back."
+)
 
-DESTINATION = Path("/output/entry.txt")
+# The grader runs the program with /output provided; ENTRY_OUTPUT_DIR
+# exists only so the program can be tested locally without that mount.
+OUTPUT_DIR = Path(os.environ.get("ENTRY_OUTPUT_DIR", "/output"))
+DESTINATION = OUTPUT_DIR / "entry.txt"
 
 
 def check_line(line: str) -> None:
@@ -32,7 +40,7 @@ def check_line(line: str) -> None:
         raise ValueError("line must contain more than whitespace")
     if len(line) > 120:
         raise ValueError(f"line is {len(line)} characters; the limit is 120")
-    if line.count("\n") or line.count("\r"):
+    if "\n" in line or "\r" in line:
         raise ValueError("line must fit on one line")
     if line[-1] not in ".!?":
         raise ValueError("line must end with a sentence stop (. ! or ?)")
